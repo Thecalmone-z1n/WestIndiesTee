@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Invoice – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+  <style>
+    .invoice-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .invoice-header {
+      border-bottom: 3px solid #6d0a16;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    .invoice-table th,
+    .invoice-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .invoice-table th {
+      background: #f8f9fa;
+      font-weight: 600;
+    }
+    .invoice-total {
+      text-align: right;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+    @media print {
+      .no-print {
+        display: none;
+      }
+      body {
+        background: white;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="invoice-container" id="invoiceContainer">
+        <p style="text-align:center;">Loading invoice...</p>
+      </div>
+
+      <div style="text-align:center; margin:2rem 0;" class="no-print">
+        <button onclick="window.print()" class="btn btn--primary">Print Invoice</button>
+        <a href="products.html" class="btn" style="margin-left:0.5rem;">Continue Shopping</a>
+        <a href="dashboard.html" class="btn" style="margin-left:0.5rem;">View All Invoices</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div><p>Wxst Indie$</p></div>
+      <div><p>&copy; <span id="year"></span></p></div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const invoiceId = urlParams.get('id');
+
+    if (!invoiceId) {
+      displayError('No invoice ID provided.');
+    } else {
+      displayInvoice(invoiceId);
+    }
+
+    function displayInvoice(invoiceId) {
+      const allInvoices = window.getAllInvoices();
+      const invoice = allInvoices.find(inv => inv.invoiceNumber === invoiceId);
+
+      if (!invoice) {
+        displayError('Invoice not found.');
+        return;
+      }
+
+      const container = document.getElementById('invoiceContainer');
+      const date = new Date(invoice.date);
+      const formattedDate = date.toLocaleDateString('en-JM', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      let html = `
+        <div class="invoice-header">
+          <h1 style="margin:0; color:#6d0a16; font-family:'New Rocker';">Wxst Indie$</h1>
+          <p style="margin:0.25rem 0 0 0; color:#666;">Jamaican Custom T-Shirts</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin:1.5rem 0;">
+          <div>
+            <h3 style="margin:0 0 0.5rem 0;">Invoice Details</h3>
+            <p><strong>Invoice #:</strong> ${invoice.invoiceNumber}</p>
+            <p><strong>Date:</strong> ${formattedDate}</p>
+            <p><strong>Customer TRN:</strong> ${invoice.customerTRN}</p>
+            <p><strong>Customer Name:</strong> ${invoice.customerName}</p>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 0.5rem 0;">Shipping Information</h3>
+            <p><strong>Ship To:</strong> ${invoice.shippingInfo.name}</p>
+            <p><strong>Address:</strong><br>${invoice.shippingInfo.address.replace(/\n/g, '<br>')}</p>
+            <p><strong>Amount Paid:</strong> JMD ${window.formatJMD(invoice.shippingInfo.amountPaid)}</p>
+          </div>
+        </div>
+
+        <h3 style="margin:2rem 0 1rem 0;">Purchased Items</h3>
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      invoice.items.forEach(item => {
+        html += `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>JMD ${window.formatJMD(item.price)}</td>
+            <td>JMD ${window.formatJMD(item.subtotal)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+
+        <div class="invoice-total">
+          <div style="margin:0.5rem 0;">
+            <span style="display:inline-block; width:150px;">Subtotal:</span>
+            <strong>JMD ${window.formatJMD(invoice.subtotal)}</strong>
+          </div>
+          <div style="margin:0.5rem 0;">
+            <span style="display:inline-block; width:150px;">Discount:</span>
+            <strong>JMD ${window.formatJMD(invoice.discount)}</strong>
+          </div>
+          <div style="margin:0.5rem 0;">
+            <span style="display:inline-block; width:150px;">GCT Tax (16%):</span>
+            <strong>JMD ${window.formatJMD(invoice.tax)}</strong>
+          </div>
+          <div style="margin:1rem 0; padding-top:1rem; border-top:2px solid #333; font-size:1.2rem;">
+            <span style="display:inline-block; width:150px;">Total:</span>
+            <strong style="color:#6d0a16;">JMD ${window.formatJMD(invoice.total)}</strong>
+          </div>
+          <div style="margin:0.5rem 0;">
+            <span style="display:inline-block; width:150px;">Amount Paid:</span>
+            <strong>JMD ${window.formatJMD(invoice.shippingInfo.amountPaid)}</strong>
+          </div>
+          <div style="margin:0.5rem 0;">
+            <span style="display:inline-block; width:150px;">Change:</span>
+            <strong>JMD ${window.formatJMD(invoice.shippingInfo.amountPaid - invoice.total)}</strong>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem; padding-top:1rem; border-top:1px solid #eee; text-align:center; color:#666;">
+          <p>Thank you for shopping with Wxst Indie$!</p>
+          <p style="font-size:0.9rem;">For inquiries, contact us at info@wxstindies.com</p>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function displayError(message) {
+      const container = document.getElementById('invoiceContainer');
+      container.innerHTML = `
+        <div style="text-align:center; padding:2rem;">
+          <h3>❌ ${message}</h3>
+          <p style="margin:1rem 0;">
+            <a href="dashboard.html" class="btn btn--primary">View All Invoices</a>
+          </p>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Login – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link active" href="login.html">Login</a></li>
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="register.html">Register</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav__item"><a class="nav__link" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth">
+      <div class="container" style="max-width:560px;">
+        <h2>Login to Your Account</h2>
+        <p style="margin-bottom:1.5rem;">Access your Wxst Indie$ account</p>
+        
+        <form id="loginForm">
+          <label for="loginTRN">Tax Registration Number (TRN) *</label>
+          <input id="loginTRN" name="trn" type="text" required 
+                 placeholder="000-000-000" pattern="\d{3}-\d{3}-\d{3}"/>
+
+          <label for="loginPassword">Password *</label>
+          <input id="loginPassword" name="password" type="password" required minlength="8" 
+                 placeholder="Enter your password"/>
+
+          <div style="margin-top:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn--primary">Login</button>
+            <button type="button" id="cancelLoginBtn" class="btn">Cancel</button>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <a href="#" id="resetPasswordLink" style="color:#6d0a16; font-weight:600; text-decoration:underline;">
+              Forgot Password? Reset it here
+            </a>
+          </div>
+
+          <div id="loginMessage" role="alert" aria-live="polite" 
+               style="margin-top:1rem; padding:0.75rem; border-radius:6px; display:none;"></div>
+        </form>
+
+        <p style="margin-top:1.5rem; text-align:center;">
+          Don't have an account? <a href="register.html" style="color:#6d0a16; font-weight:600;">Register here</a>
+        </p>
+      </div>
+    </section>
+
+    <div id="resetPasswordModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center;">
+      <div style="background:white; padding:2rem; border-radius:12px; max-width:500px; width:90%; margin:1rem;">
+        <h3 style="margin-top:0;">Reset Password</h3>
+        
+        <form id="resetPasswordForm">
+          <label for="resetTRN">Enter your TRN *</label>
+          <input id="resetTRN" type="text" required placeholder="000-000-000" 
+                 style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"/>
+
+          <label for="newPassword">New Password * (Min 8 characters)</label>
+          <input id="newPassword" type="password" required minlength="8" placeholder="Enter new password"
+                 style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"/>
+
+          <label for="confirmNewPassword">Confirm New Password *</label>
+          <input id="confirmNewPassword" type="password" required minlength="8" placeholder="Confirm new password"
+                 style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"/>
+
+          <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn--primary">Reset Password</button>
+            <button type="button" id="closeResetModal" class="btn">Cancel</button>
+          </div>
+
+          <div id="resetMessage" style="margin-top:1rem; padding:0.75rem; border-radius:6px; display:none;"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <p><strong>Wxst Indie$</strong> – Jamaican-made spirit.</p>
+        <p>Contact: <a href="mailto:info@wxstindies.com">info@wxstindies.com</a></p>
+      </div>
+      <div class="footer-right">
+        <p>&copy; <span id="year"></span> Wxst Indie$. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginMessage = document.getElementById('loginMessage');
+    const cancelLoginBtn = document.getElementById('cancelLoginBtn');
+    const resetPasswordLink = document.getElementById('resetPasswordLink');
+    const resetPasswordModal = document.getElementById('resetPasswordModal');
+    const resetPasswordForm = document.getElementById('resetPasswordForm');
+    const closeResetModal = document.getElementById('closeResetModal');
+    const resetMessage = document.getElementById('resetMessage');
+
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      loginMessage.style.display = 'none';
+
+      const trn = document.getElementById('loginTRN').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!window.validateTRN(trn)) {
+        showLoginMessage('Please enter a valid TRN in format 000-000-000', 'error');
+        return;
+      }
+
+      const result = window.loginUser(trn, password);
+
+      if (result.success) {
+        showLoginMessage('Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = 'products.html';
+        }, 1500);
+      } else if (result.locked) {
+        showLoginMessage(result.message, 'error');
+        setTimeout(() => {
+          window.location.href = 'account-locked.html';
+        }, 2000);
+      } else {
+        showLoginMessage(result.message, 'error');
+      }
+    });
+
+    cancelLoginBtn.addEventListener('click', function() {
+      loginForm.reset();
+      loginMessage.style.display = 'none';
+    });
+
+    resetPasswordLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      resetPasswordModal.style.display = 'flex';
+      resetMessage.style.display = 'none';
+      resetPasswordForm.reset();
+    });
+
+    closeResetModal.addEventListener('click', function() {
+      resetPasswordModal.style.display = 'none';
+    });
+
+    resetPasswordForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      resetMessage.style.display = 'none';
+
+      const trn = document.getElementById('resetTRN').value.trim();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmNewPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showResetMessage('Passwords do not match.', 'error');
+        return;
+      }
+
+      if (!window.validateTRN(trn)) {
+        showResetMessage('Please enter a valid TRN in format 000-000-000', 'error');
+        return;
+      }
+
+      const result = window.resetPassword(trn, newPassword);
+
+      if (result.success) {
+        showResetMessage(result.message + ' You can now login with your new password.', 'success');
+        setTimeout(() => {
+          resetPasswordModal.style.display = 'none';
+          resetPasswordForm.reset();
+        }, 2500);
+      } else {
+        showResetMessage(result.message, 'error');
+      }
+    });
+
+    function showLoginMessage(message, type) {
+      loginMessage.textContent = message;
+      loginMessage.style.display = 'block';
+      
+      if (type === 'success') {
+        loginMessage.style.background = '#d4edda';
+        loginMessage.style.color = '#155724';
+        loginMessage.style.border = '1px solid #c3e6cb';
+      } else {
+        loginMessage.style.background = '#f8d7da';
+        loginMessage.style.color = '#721c24';
+        loginMessage.style.border = '1px solid #f5c6cb';
+      }
+    }
+
+    function showResetMessage(message, type) {
+      resetMessage.textContent = message;
+      resetMessage.style.display = 'block';
+      
+      if (type === 'success') {
+        resetMessage.style.background = '#d4edda';
+        resetMessage.style.color = '#155724';
+        resetMessage.style.border = '1px solid #c3e6cb';
+      } else {
+        resetMessage.style.background = '#f8d7da';
+        resetMessage.style.color = '#721c24';
+        resetMessage.style.border = '1px solid #f5c6cb';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Register – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link active" href="register.html">Register</a></li>
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="login.html">Login</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav__item"><a class="nav__link" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth">
+      <div class="container" style="max-width:680px;">
+        <h2>Create Your Account</h2>
+        <p style="margin-bottom:1.5rem;">Join Wxst Indie$ and start shopping for authentic Jamaican tees!</p>
+        
+        <form id="registerForm">
+          <label for="firstName">First Name *</label>
+          <input id="firstName" name="firstName" type="text" required placeholder="Enter your first name"/>
+
+          <label for="lastName">Last Name *</label>
+          <input id="lastName" name="lastName" type="text" required placeholder="Enter your last name"/>
+
+          <label for="dob">Date of Birth * (Must be 18+)</label>
+          <input id="dob" name="dob" type="date" required/>
+
+          <label for="gender">Gender *</label>
+          <select id="gender" name="gender" required style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;">
+            <option value="">-- Select Gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="phone">Phone Number *</label>
+          <input id="phone" name="phone" type="tel" required placeholder="e.g., 876-555-1234"/>
+
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" required placeholder="your.email@example.com"/>
+
+          <label for="trn">Tax Registration Number (TRN) *</label>
+          <input id="trn" name="trn" type="text" required placeholder="000-000-000" pattern="\d{3}-\d{3}-\d{3}" title="Format: 000-000-000"/>
+          <small style="display:block; margin-top:-0.5rem; margin-bottom:0.75rem; color:#666;">Format: 000-000-000 (e.g., 123-456-789)</small>
+
+          <label for="password">Password * (Minimum 8 characters)</label>
+          <input id="password" name="password" type="password" required minlength="8" placeholder="Enter password"/>
+
+          <label for="confirmPassword">Confirm Password *</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" placeholder="Re-enter password"/>
+
+          <div style="margin-top:1.5rem; display:flex; gap:0.5rem;">
+            <button type="submit" id="registerBtn" class="btn btn--primary">Register</button>
+            <button type="button" id="cancelBtn" class="btn">Cancel</button>
+          </div>
+
+          <div id="registerMessage" role="alert" aria-live="polite" 
+               style="margin-top:1rem; padding:0.75rem; border-radius:6px; display:none;"></div>
+        </form>
+
+        <p style="margin-top:1.5rem; text-align:center;">
+          Already have an account? <a href="login.html" style="color:#6d0a16; font-weight:600;">Login here</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <p><strong>Wxst Indie$</strong> – Jamaican-made spirit.</p>
+        <p>Contact: <a href="mailto:info@wxstindies.com">info@wxstindies.com</a></p>
+      </div>
+      <div class="footer-right">
+        <p>&copy; <span id="year"></span> Wxst Indie$. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    const registerForm = document.getElementById('registerForm');
+    const registerMessage = document.getElementById('registerMessage');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    registerForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      registerMessage.style.display = 'none';
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const dob = document.getElementById('dob').value;
+      const gender = document.getElementById('gender').value;
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const trn = document.getElementById('trn').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        showMessage('Passwords do not match.', 'error');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showMessage('Please enter a valid email address.', 'error');
+        return;
+      }
+
+      const userData = {
+        firstName,
+        lastName,
+        dob,
+        gender,
+        phone,
+        email,
+        trn,
+        password
+      };
+
+      const result = window.registerUser(userData);
+
+      if (result.success) {
+        showMessage(result.message + ' Redirecting to login...', 'success');
+        registerForm.reset();
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+      } else {
+        showMessage(result.message, 'error');
+      }
+    });
+
+    cancelBtn.addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear the form?')) {
+        registerForm.reset();
+        registerMessage.style.display = 'none';
+      }
+    });
+
+    function showMessage(message, type) {
+      registerMessage.textContent = message;
+      registerMessage.style.display = 'block';
+      
+      if (type === 'success') {
+        registerMessage.style.background = '#d4edda';
+        registerMessage.style.color = '#155724';
+        registerMessage.style.border = '1px solid #c3e6cb';
+      } else {
+        registerMessage.style.background = '#f8d7da';
+        registerMessage.style.color = '#721c24';
+        registerMessage.style.border = '1px solid #f5c6cb';
+      }
+    }
+  </script>
+</body>
+</html>

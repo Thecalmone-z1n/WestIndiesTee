@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Cart – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav__item"><a class="nav__link active" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="cart">
+      <div class="container" style="max-width:1000px;">
+        <h2>Your Cart</h2>
+        <div id="cartContents"></div>
+        <div id="cartSummary" style="margin-top:1.5rem;"></div>
+
+        <div style="margin-top:1rem;">
+          <button id="clearCart" class="btn">Clear All</button>
+          <button id="checkoutBtn" class="btn btn--primary">Check Out</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><p>Wxst Indie$</p></div>
+      <div><p>&copy; <span id="year"></span></p></div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    window.renderCartPage('cartContents', 'cartSummary');
+
+    document.getElementById('clearCart').addEventListener('click', function () {
+      if (confirm('Clear all items from the cart?')) {
+        window.clearCart();
+        window.renderCartPage('cartContents', 'cartSummary');
+      }
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', function () {
+      if (window.getCartItems().length === 0) {
+        alert('Your cart is empty.');
+        return;
+      }
+      window.location.href = 'checkout.html';
+    });
+  </script>
+</body>
+</html>

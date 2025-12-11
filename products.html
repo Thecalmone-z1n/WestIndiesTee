@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Products – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link active" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav__item"><a class="nav__link" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="products">
+      <div class="container">
+        <h2>Featured Tees</h2>
+        <p style="margin-bottom:1.5rem; color:#666;">
+          Authentic Jamaican street style. Rep your culture with pride! 🇯🇲
+        </p>
+
+        <div class="products-grid" id="productsGrid">
+          <p style="text-align:center; padding:2rem;">Loading products...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <p>Wxst Indie$ &middot; <a href="mailto:info@wxstindies.com">info@wxstindies.com</a></p>
+      </div>
+      <div class="footer-right"><p>&copy; <span id="year2"></span> Wxst Indie$.</p></div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    (function initProducts() {
+      const products = window.getAllProducts();
+      
+      if (products && products.length > 0) {
+        window.renderProducts(products, 'productsGrid');
+      } else {
+        document.getElementById('productsGrid').innerHTML = `
+          <div style="text-align:center; padding:2rem; background:#f8d7da; border-radius:8px; color:#721c24;">
+            <h3>No products available</h3>
+            <p>Please refresh the page to load default products.</p>
+            <button onclick="location.reload()" class="btn btn--primary" style="margin-top:1rem;">Refresh Page</button>
+          </div>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

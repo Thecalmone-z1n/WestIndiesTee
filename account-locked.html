@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Account Locked – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth">
+      <div class="container" style="max-width:600px; text-align:center;">
+        <div style="font-size:4rem; margin-bottom:1rem;">🔒</div>
+        <h2>Account Locked</h2>
+        <p style="margin:1.5rem 0; font-size:1.1rem;">
+          Your account has been temporarily locked due to too many failed login attempts.
+        </p>
+        <p style="margin:1.5rem 0;">
+          For security reasons, please contact our support team or reset your password to regain access.
+        </p>
+        
+        <div style="margin-top:2rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+          <a href="login.html" class="btn btn--primary">Try Login Again</a>
+          <button id="unlockAccount" class="btn">Unlock Account (Demo)</button>
+        </div>
+
+        <p style="margin-top:2rem;">
+          <a href="index.html" style="color:#6d0a16; font-weight:600;">Return to Home</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <p><strong>Wxst Indie$</strong> – Jamaican-made spirit.</p>
+      </div>
+      <div class="footer-right">
+        <p>&copy; <span id="year"></span> Wxst Indie$. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    document.getElementById('unlockAccount').addEventListener('click', function() {
+      if (confirm('Reset login attempts? (Demo feature)')) {
+        localStorage.setItem('LoginAttempts', '0');
+        alert('Account unlocked! You can now try logging in again.');
+        window.location.href = 'login.html';
+      }
+    });
+  </script>
+</body>
+</html>

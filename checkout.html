@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Checkout – Wxst Indie$</title>
+  <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link active">Checkout</a></li>
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="checkout">
+      <div class="container" style="max-width:900px;">
+        <h2>Checkout</h2>
+        <div id="checkoutSummary"></div>
+
+        <form id="shippingForm" style="margin-top:1.25rem;">
+          <h3>Shipping Information</h3>
+          
+          <label for="shipName">Full Name *</label>
+          <input id="shipName" name="name" type="text" required placeholder="e.g., Gianni Anderson"
+                 style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"/>
+
+          <label for="shipAddress">Shipping Address *</label>
+          <textarea id="shipAddress" name="address" required placeholder="e.g., 457 Seaview Garden, Kingston, Jamaica"
+                    rows="3" style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"></textarea>
+
+          <label for="shipAmount">Amount Being Paid (JMD) *</label>
+          <input id="shipAmount" name="amount" type="number" step="0.01" required placeholder="0.00"
+                 style="width:100%; padding:0.5rem; margin-top:0.25rem; margin-bottom:0.75rem; border-radius:6px; border:1px solid #ddd;"/>
+          <small style="display:block; margin-top:-0.5rem; margin-bottom:1rem; color:#666;">
+            Total due: <span id="totalDue">JMD 0.00</span>
+          </small>
+
+          <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+            <button id="confirmBtn" type="button" class="btn btn--primary">Confirm Purchase</button>
+            <button id="cancelBtn" type="button" class="btn">Cancel</button>
+          </div>
+
+          <div id="checkoutMsg" style="margin-top:1rem; padding:0.75rem; border-radius:6px; display:none;"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><p>Wxst Indie$</p></div>
+      <div><p>&copy; <span id="year4"></span></p></div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    window.renderCheckoutSummary('checkoutSummary');
+
+    const totals = window.calculateCartTotals();
+    document.getElementById('totalDue').textContent = `JMD ${window.formatJMD(totals.total)}`;
+
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+      const name = document.getElementById('shipName').value.trim();
+      const address = document.getElementById('shipAddress').value.trim();
+      const amount = parseFloat(document.getElementById('shipAmount').value || '0');
+
+      if (!name || !address) {
+        showCheckoutMessage('Please provide shipping name and address.', 'error');
+        return;
+      }
+
+      const totals = window.calculateCartTotals();
+      const totalDue = totals.total;
+
+      if (isNaN(amount) || amount < totalDue) {
+        showCheckoutMessage(`Amount is insufficient. Total due is JMD ${window.formatJMD(totalDue)}.`, 'error');
+        return;
+      }
+
+      const currentUser = window.getCurrentUser();
+      if (!currentUser) {
+        showCheckoutMessage('Please login to complete purchase.', 'error');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+        return;
+      }
+
+      const shippingInfo = {
+        name: name,
+        address: address,
+        amountPaid: amount
+      };
+
+      const result = window.generateInvoice(shippingInfo);
+
+      if (result.success) {
+        const change = amount - totalDue;
+        window.clearCart();
+        
+        showCheckoutMessage(
+          `✅ Order confirmed! Invoice #${result.invoice.invoiceNumber} has been generated.\n` +
+          `Change due: JMD ${window.formatJMD(change)}.\n` +
+          `A confirmation email has been sent to ${currentUser.email}.\n` +
+          `Thank you for shopping with Wxst Indie$!`,
+          'success'
+        );
+
+        setTimeout(() => {
+          window.location.href = `invoice.html?id=${result.invoice.invoiceNumber}`;
+        }, 3000);
+      } else {
+        showCheckoutMessage(result.message, 'error');
+      }
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', function () {
+      if (confirm('Cancel checkout and return to cart?')) {
+        window.location.href = 'cart.html';
+      }
+    });
+
+    function showCheckoutMessage(message, type) {
+      const msg = document.getElementById('checkoutMsg');
+      msg.textContent = message;
+      msg.style.display = 'block';
+      msg.style.whiteSpace = 'pre-line';
+      
+      if (type === 'success') {
+        msg.style.background = '#d4edda';
+        msg.style.color = '#155724';
+        msg.style.border = '1px solid #c3e6cb';
+      } else {
+        msg.style.background = '#f8d7da';
+        msg.style.color = '#721c24';
+        msg.style.border = '1px solid #f5c6cb';
+      }
+    }
+  </script>
+</body>
+</html>

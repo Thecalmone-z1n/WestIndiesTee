@@ -1,0 +1,352 @@
+@import url('https://fonts.googleapis.com/css2?family=New+Rocker&family=Vend+Sans:ital,wght@0,300..700;1,300..700&display=swap');
+
+/* Variables */
+:root {
+  --primary: #000000;
+  --accent: #6d0a16;
+  --text: #111213;
+  --card-bg: linear-gradient(90deg, white, #d2d2d2);
+  --radius: 8px;
+  --container-max: 1100px;
+  --gap: 1.25rem;
+}
+
+main {
+  min-height: 85vh; 
+}
+
+/* Basic reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Vend Sans";
+  background-image: url('./Assets/background patt.jpg');
+  background-repeat: space;
+  background-size: 700px 700px;  
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Container */
+.container {
+  width: 90%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 0.5rem;
+}
+
+/* Header */
+.site-header {
+  font-family: "New Rocker";
+  background: linear-gradient(90deg, var(--primary), #81000d);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 0;
+}
+
+.brand__logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* Nav */
+.nav__list {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav__link {
+  color: white;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.nav__link:hover,
+.nav__link.active {
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: underline;
+}
+
+/* Hero */
+.hero {
+  padding: 3.5rem 0;
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .hero-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.hero-title {
+  font-family: "New Rocker";
+  font-size: 2.25rem;
+  margin: 0 0 0.6rem 0;
+  color: var(--primary);
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.65rem 1.05rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.fit {
+  font-family: "New Rocker"; 
+  font-weight: 700;
+  color: #6d0a16;
+}
+
+.bvibe {
+  font-family: "New Rocker";
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* Mockup */
+.shirt-mockup {
+  width: 220px;
+  height: 260px;
+  background: linear-gradient(180deg, #fff 0%, #f1f1f1 100%);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(4, 12, 12, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 6px solid #ededed;
+  margin: 0 auto;
+  padding: 0.5rem;
+}
+
+.shirt-mockup .mockup-text {
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.shirt-mockup img {
+  max-width: 100%;    
+  max-height: 100%;   
+  object-fit: contain; 
+  display: block;
+}
+
+/* Features */
+.features {
+  padding: 2rem 0;
+}
+
+.features-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (min-width: 768px) {
+  .features-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.feature-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: 0 6px 18px rgba(4, 12, 12, 0.06);
+  flex: 1 1 calc(33.333% - var(--gap)); 
+  margin-bottom: var(--gap);
+}
+
+/* Forms & Auth Inputs */
+.auth input[type="text"],
+.auth input[type="password"],
+.auth input[type="email"],
+.auth input[type="date"],
+.auth input[type="number"],
+.auth input[type="tel"] {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  display: block;
+}
+
+/* Products & Cart */
+.products-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .products-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.product-card {
+  background: linear-gradient(90deg, white, #d2d2d2);
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex: 1 1 calc(50% - 1rem);
+}
+
+@media (min-width: 950px) {
+  .product-card {
+    flex: 1 1 calc(33.333% - 1rem);
+  }
+}
+
+.product-card img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Cart rows */
+.cart-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.cart-summary {
+  background: linear-gradient(90deg, white, #d2d2d2);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+/* Footer */
+.site-footer {
+  font-family: "New Rocker";
+  background: linear-gradient(90deg, var(--primary), #3b0006);
+  color: white;
+  padding: 1rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (min-width: 600px) {
+  .nav__list { 
+    display: flex; 
+  }
+  .hero-inner { 
+    grid-template-columns: 1fr 360px; 
+  }
+  .features-grid { 
+    grid-template-columns: repeat(3, 1fr); 
+  }
+  .products-grid { 
+    grid-template-columns: repeat(2, 1fr); 
+  }
+}
+
+@media (min-width: 950px) {
+  .container { 
+    width: 94%; 
+  }
+  .hero-title { 
+    font-size: 2.75rem; 
+  }
+  .header-inner { 
+    padding: 1rem 0; 
+  }
+}
+
+/* Focus accessibility */
+a:focus, 
+button:focus { 
+  outline: 3px solid rgba(255, 209, 0, 0.35); 
+  outline-offset: 3px; 
+}
+
+@media (min-width: 600px) {
+  .about-section h1 {
+    font-size: 2.4rem;
+  }
+}
+
+@media (min-width: 950px) {
+  .about-section {
+    padding: 3.5rem 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .shirt-mockup {
+    width: 150px;
+    height: 180px;
+  }
+  
+  .nav__list {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .nav__link {
+    font-size: 0.9rem;
+    padding: 0.3rem 0.5rem;
+  }
+}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="./Assets/LOGO.jpg" type="image/jpg">
+    <link rel="stylesheet" href="./style.css" />
+    <title>Dashboard – Wxst Indie$</title>
+    <style>
+      .dashboard-section {
+        background: linear-gradient(90deg, white, #f5f5f5);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin: 1.5rem 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      }
+      .dashboard-section h3 {
+        margin-top: 0;
+        color: #6d0a16;
+        font-family: 'New Rocker';
+      }
+      .search-box {
+        display: flex;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        flex-wrap: wrap;
+      }
+      .search-box input {
+        flex: 1;
+        min-width: 200px;
+        padding: 0.6rem;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+      }
+      .invoice-card {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        margin: 1rem 0;
+        border-left: 4px solid #6d0a16;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      }
+      .invoice-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      }
+    </style>
+</head>
+<body>  
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><span class="brand__logo">Wxst Indie$</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="index.html">Home</a></li>
+          <li class="nav__item"><a class="nav__link" href="products.html">Products</a></li>
+          <li class="nav__item"><a class="nav__link active" href="dashboard.html">Dashboard</a></li>
+          <li class="nav__item"><a class="nav__link" href="cart.html">Cart</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="container" style="max-width:1200px;">
+        <h2 style="margin:2rem 0 1rem 0;">Analytics Dashboard</h2>
+        
+        <div class="dashboard-section">
+          <h3>📊 User Frequency Analysis</h3>
+          <p style="color:#666; margin-bottom:1.5rem;">
+            View registered user statistics by gender and age groups
+          </p>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:2rem;">
+            <div>
+              <h4 style="margin:0 0 1rem 0;">By Gender</h4>
+              <div id="genderStats" style="margin-bottom:1rem;"></div>
+              <div id="genderChart"></div>
+            </div>
+
+            <div>
+              <h4 style="margin:0 0 1rem 0;">By Age Group</h4>
+              <div id="ageStats" style="margin-bottom:1rem;"></div>
+              <div id="ageChart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <h3>🔍 Search Invoices by TRN</h3>
+          <p style="color:#666;">
+            Enter a Tax Registration Number to find all associated invoices
+          </p>
+
+          <div class="search-box">
+            <input type="text" id="searchTrn" placeholder="Enter TRN (e.g., 123-456-789)" 
+                   pattern="\d{3}-\d{3}-\d{3}"/>
+            <button id="searchInvoices" class="btn btn--primary">Search Invoices</button>
+            <button id="viewAllInvoices" class="btn">View All Invoices</button>
+          </div>
+
+          <div id="invoiceResults"></div>
+        </div>
+
+        <div class="dashboard-section">
+          <h3>📄 My Invoices</h3>
+          <p style="color:#666;">
+            View all your purchase invoices
+          </p>
+
+          <div id="userInvoicesSection">
+            <p id="loginPrompt" style="text-align:center; padding:1rem;">
+              Please <a href="login.html" style="color:#6d0a16; font-weight:600;">login</a> to view your invoices.
+            </p>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <h3>💻 Console Output</h3>
+          <p style="color:#666;">
+            Open your browser's developer console (F12) to see detailed invoice data
+          </p>
+          <button id="logAllInvoices" class="btn">Log All Invoices to Console</button>
+          <button id="logUserData" class="btn" style="margin-left:0.5rem;">Log User Data to Console</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><p>Wxst Indie$</p></div>
+      <div><p>&copy; <span id="year"></span></p></div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      window.ShowUserFrequency();
+      displayCurrentUserInvoices();
+      const allInvoices = window.getAllInvoices();
+      console.log(`Total invoices in system: ${allInvoices.length}`);
+    });
+
+    document.getElementById('searchInvoices').addEventListener('click', function() {
+      const trn = document.getElementById('searchTrn').value.trim();
+      const resultsDiv = document.getElementById('invoiceResults');
+
+      if (!trn) {
+        resultsDiv.innerHTML = '<p style="color:#721c24; padding:1rem; background:#f8d7da; border-radius:6px; margin-top:1rem;">Please enter a TRN to search.</p>';
+        return;
+      }
+
+      if (!window.validateTRN(trn)) {
+        resultsDiv.innerHTML = '<p style="color:#721c24; padding:1rem; background:#f8d7da; border-radius:6px; margin-top:1rem;">Please enter a valid TRN in format 000-000-000.</p>';
+        return;
+      }
+
+      const invoices = window.searchInvoicesByTRN(trn);
+      displayInvoices(invoices, resultsDiv, `Invoices for TRN: ${trn}`);
+    });
+
+    document.getElementById('viewAllInvoices').addEventListener('click', function() {
+      const resultsDiv = document.getElementById('invoiceResults');
+      const invoices = window.ShowInvoices();
+      displayInvoices(invoices, resultsDiv, 'All Invoices');
+    });
+
+    function displayCurrentUserInvoices() {
+      const user = window.getCurrentUser();
+      const section = document.getElementById('userInvoicesSection');
+
+      if (!user) {
+        return;
+      }
+
+      const userInvoices = window.GetUserInvoices(user.trn);
+      
+      if (userInvoices.length === 0) {
+        section.innerHTML = '<p style="text-align:center; padding:1rem;">You have no invoices yet. Start shopping!</p>';
+        return;
+      }
+
+      let html = `
+        <div style="margin-bottom:1rem;">
+          <strong>Customer:</strong> ${user.firstName} ${user.lastName} (TRN: ${user.trn})
+        </div>
+      `;
+
+      userInvoices.forEach(invoice => {
+        const date = new Date(invoice.date).toLocaleDateString('en-JM');
+        html += `
+          <div class="invoice-card">
+            <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <div style="font-weight:600; margin-bottom:0.5rem;">Invoice #${invoice.invoiceNumber}</div>
+                <div style="color:#666; font-size:0.9rem;">Date: ${date}</div>
+                <div style="color:#666; font-size:0.9rem;">Items: ${invoice.items.length}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:1.1rem; font-weight:600; color:#6d0a16;">JMD ${window.formatJMD(invoice.total)}</div>
+                <a href="invoice.html?id=${invoice.invoiceNumber}" class="btn" style="margin-top:0.5rem; font-size:0.9rem;">View Invoice</a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      section.innerHTML = html;
+    }
+
+    function displayInvoices(invoices, container, title) {
+      if (invoices.length === 0) {
+        container.innerHTML = `
+          <div style="margin-top:1rem; padding:2rem; text-align:center; background:#f8f9fa; border-radius:8px;">
+            <h4>${title}</h4>
+            <p>No invoices found.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `
+        <div style="margin-top:1.5rem;">
+          <h4 style="margin-bottom:1rem;">${title} (${invoices.length})</h4>
+      `;
+
+      invoices.forEach(invoice => {
+        const date = new Date(invoice.date).toLocaleDateString('en-JM', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+
+        html += `
+          <div class="invoice-card">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:1rem; align-items:center;">
+              <div>
+                <div style="font-weight:600;">Invoice #${invoice.invoiceNumber}</div>
+                <div style="color:#666; font-size:0.9rem;">TRN: ${invoice.customerTRN}</div>
+              </div>
+              <div>
+                <div style="font-weight:600;">${invoice.customerName}</div>
+                <div style="color:#666; font-size:0.9rem;">${date}</div>
+              </div>
+              <div>
+                <div style="color:#666; font-size:0.9rem;">Items: ${invoice.items.length}</div>
+                <div style="font-weight:600; color:#6d0a16;">JMD ${window.formatJMD(invoice.total)}</div>
+              </div>
+              <div>
+                <a href="invoice.html?id=${invoice.invoiceNumber}" class="btn">View</a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    document.getElementById('logAllInvoices').addEventListener('click', function() {
+      console.clear();
+      console.log('='.repeat(50));
+      console.log('ALL INVOICES FROM ShowInvoices()');
+      console.log('='.repeat(50));
+      const invoices = window.ShowInvoices();
+      console.table(invoices.map(inv => ({
+        InvoiceNumber: inv.invoiceNumber,
+        CustomerName: inv.customerName,
+        TRN: inv.customerTRN,
+        Date: new Date(inv.date).toLocaleDateString(),
+        Items: inv.items.length,
+        Total: `JMD ${window.formatJMD(inv.total)}`
+      })));
+      alert('All invoices logged to console. Press F12 to view.');
+    });
+
+    document.getElementById('logUserData').addEventListener('click', function() {
+      console.clear();
+      console.log('='.repeat(50));
+      console.log('ALL REGISTERED USERS');
+      console.log('='.repeat(50));
+      const users = window.getRegistrationData();
+      console.table(users.map(user => ({
+        Name: `${user.firstName} ${user.lastName}`,
+        TRN: user.trn,
+        Email: user.email,
+        Gender: user.gender,
+        Age: window.calculateAge(user.dob),
+        Invoices: user.invoices.length,
+        Registered: new Date(user.dateOfRegistration).toLocaleDateString()
+      })));
+      alert('User data logged to console. Press F12 to view.');
+    });
+  </script>
+</body>
+</html>
